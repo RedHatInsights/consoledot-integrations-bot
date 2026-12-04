@@ -8,19 +8,31 @@ Focused on ConsoleDot integration services — including [sources-api-go](https:
 
 Uses dev-bot as a git submodule. The submodule ships `Dockerfile.runner` which builds the full bot image and runs instance-specific customization hooks from this repo.
 
+The proposed profile runs the OpenCode coordinator runtime with the `rehor-openai` provider through the shared model proxy. The coordinator and multi-stage `rds-upgrade` work use `gpt-6.1-sol`; substantial `backend`, `frontend`, `app-interface`, and `tooling` implementation uses `gpt-6.1-terra`; bounded `cve` remediation uses `gpt-6-luna`. After cutover, the agent dispatcher will check out this repository, run the declared TypeScript preflights, and launch a per-run sandbox from the configured image.
+
 ```
 consoledot-integrations-bot/
 ├── dev-bot/        # Git submodule (don't modify)
 ├── deploy/
-│   └── template.yaml   # OpenShift deployment template
+│   └── template.yaml   # OpenShift deployment template (rollback path)
 ├── setup.sh        # Custom build steps (dnf install, pip install, etc.)
 ├── instance/       # Extra files COPYed into the image
 │   └── integrations-config/
+│       ├── opencode-deployment.json  # Provider/model config (no secrets)
 │       └── agent/
-│           ├── project-repos.json   # Repos the bot works on
-│           └── mcp.json             # MCP server config
+│           ├── instance.yaml     # Dispatcher profile: image, env, preflights
+│           ├── AGENTS.md          # OpenCode-native instance instructions
+│           ├── CLAUDE.md          # Legacy instructions, retained for the running legacy image and rollback
+│           ├── opencode.json      # Default agent + delegation depth
+│           ├── .opencode/agents/  # Coordinator and native specialist agents
+│           ├── project-repos.json # Repos the bot works on
+│           └── mcp.json           # MCP server config
 └── README.md
 ```
+
+Preflights are declared in `instance.yaml` (`gh-pr-status`, `gl-mr-status`, `jira-sprint`) and executed by the dispatcher's TypeScript engine; this repository ships no preflight scripts. The legacy `CLAUDE.md` and its `claude_md: append` strategy remain in place for the running legacy image and rollback.
+
+See [HYPERSHELL-MIGRATION.md](HYPERSHELL-MIGRATION.md) for rollout gates, prerequisites, and rollback.
 
 No Dockerfile in this repo — Konflux points at `dev-bot/Dockerfile.runner`.
 

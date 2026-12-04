@@ -1,7 +1,8 @@
 {
   "mcpServers": {
-    "mcp-atlassian": {
-      "url": "https://redhat.atlassian.net"
+    "hcc-patternfly-data-view": {
+      "command": "sh",
+      "args": ["-c", "set -e; nb=$(node -p process.execPath 2>/dev/null) || exit 127; case $nb in /*) ;; *) exit 127;; esac; nd=$(dirname \"$nb\"); [ -x \"$nd/hcc-pf-mcp\" ] || exit 127; exec \"$nd/hcc-pf-mcp\""]
     }
   }
 }
